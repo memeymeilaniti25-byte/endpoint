@@ -1,7 +1,10 @@
+const cekLogin = require('../middleware/cekLogin');
 const express = require('express');
 const router = express.Router();
 const db = require('../models/db');
 const { kirimError } = require('../models/helper');
+const validasiLaporan = require('../middleware/validasiLaporan');
+const auth = require('../middleware/auth');
 
 const JENIS = ['hilang', 'ditemukan'];
 const STATUS = ['menunggu verifikasi', 'belum ditemukan', 'sudah ditemukan', 'dalam pencarian'];
@@ -16,7 +19,7 @@ const SELECT_LAPORAN = `
   JOIN kategori k ON k.id_kategori = l.id_kategori
   JOIN lokasi lo ON lo.id_lokasi = l.id_lokasi`;
 
-router.get('/', (req, res) => {
+router.get('/', cekLogin, (req, res) => {
   db.query(SELECT_LAPORAN + ' ORDER BY l.tanggal DESC', (error, results) => {
     if (error) return kirimError(error, res, 'Laporan');
     res.json(results);
@@ -24,7 +27,7 @@ router.get('/', (req, res) => {
 });
 
 
-router.get('/:id', (req, res) => {
+router.get('/:id', cekLogin, (req, res) => {
   db.query(SELECT_LAPORAN + ' WHERE l.id_laporan = ?', [req.params.id], (error, results) => {
     if (error) return kirimError(error, res, 'Laporan');
     if (results.length === 0) return res.status(404).json({ message: 'Laporan not found' });
@@ -33,16 +36,8 @@ router.get('/:id', (req, res) => {
 });
 
 
-router.post('/', (req, res) => {
+router.post('/', validasiLaporan, (req, res) => {
   const { id_user, id_kategori, id_lokasi, nama_barang, jenis_laporan, deskripsi } = req.body;
-  if (!id_user || !id_kategori || !id_lokasi || !nama_barang || !jenis_laporan) {
-    return res.status(400).json({
-      message: 'id_user, id_kategori, id_lokasi, nama_barang, dan jenis_laporan wajib diisi',
-    });
-  }
-  if (!JENIS.includes(jenis_laporan)) {
-    return res.status(400).json({ message: 'jenis_laporan harus: ' + JENIS.join(' atau ') });
-  }
   db.query(
     `INSERT INTO laporan (id_user, id_kategori, id_lokasi, nama_barang, jenis_laporan, deskripsi)
      VALUES (?, ?, ?, ?, ?, ?)`,
@@ -81,7 +76,7 @@ router.put('/:id', (req, res) => {
 });
 
 
-router.delete('/:id', (req, res) => {
+router.delete('/:id', auth, (req, res) => {
   db.query('DELETE FROM laporan WHERE id_laporan = ?', [req.params.id], (error, results) => {
     if (error) return kirimError(error, res, 'Laporan');
     if (results.affectedRows === 0) return res.status(404).json({ message: 'Laporan not found' });
