@@ -1,10 +1,13 @@
+const cekLogin = require('../middleware/cekLogin');
 const express = require('express');
 const router = express.Router();
 const db = require('../models/db');
 const { kirimError } = require('../models/helper');
+const validasiLokasi = require('../middleware/validasiLokasi');
+const auth = require('../middleware/auth');
 
 
-router.get('/', (req, res) => {
+router.get('/', cekLogin, (req, res) => {
   db.query('SELECT * FROM lokasi', (error, results) => {
     if (error) return kirimError(error, res, 'Lokasi');
     res.json(results);
@@ -12,7 +15,7 @@ router.get('/', (req, res) => {
 });
 
 
-router.get('/:id', (req, res) => {
+router.get('/:id', cekLogin, (req, res) => {
   db.query('SELECT * FROM lokasi WHERE id_lokasi = ?', [req.params.id], (error, results) => {
     if (error) return kirimError(error, res, 'Lokasi');
     if (results.length === 0) return res.status(404).json({ message: 'Lokasi not found' });
