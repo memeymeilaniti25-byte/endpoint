@@ -1,9 +1,12 @@
+const cekLogin = require('../middleware/cekLogin');
 const express = require('express');
 const router = express.Router();
 const db = require('../models/db');
+const validasiKategori = require('../middleware/validasiKategori');
+const auth = require('../middleware/auth');
 
 // GET /kategori
-router.get('/', (req, res) => {
+router.get('/', cekLogin, (req, res) => {
   db.query('SELECT * FROM kategori', (error, results) => {
     if (error) {
       console.error('Error fetching kategori:', error);
@@ -15,7 +18,7 @@ router.get('/', (req, res) => {
 });
 
 // GET /kategori/:id
-router.get('/:id', (req, res) => {
+router.get('/:id', cekLogin, (req, res) => {
   const idKategori = req.params.id;
   db.query('SELECT * FROM kategori WHERE id_kategori = ?', [idKategori], (error, results) => {
     if (error) {
@@ -30,11 +33,9 @@ router.get('/:id', (req, res) => {
 });
 
 // POST /kategori
-router.post('/', (req, res) => {
+router.post('/', validasiKategori, (req, res) => {
   const { nama_kategori } = req.body;
-  if (!nama_kategori) {
-    return res.status(400).json({ message: 'nama_kategori wajib diisi' });
-  }
+
   db.query('INSERT INTO kategori (nama_kategori) VALUES (?)', [nama_kategori], (error, results) => {
     if (error) {
       console.error('Error adding kategori:', error);
@@ -46,7 +47,7 @@ router.post('/', (req, res) => {
 });
 
 // PUT /kategori/:id
-router.put('/:id', (req, res) => {
+router.put('/:id', validasiKategori, (req, res) => {
   const idKategori = req.params.id;
   const { nama_kategori } = req.body;
   db.query(
@@ -66,7 +67,7 @@ router.put('/:id', (req, res) => {
 });
 
 // DELETE /kategori/:id
-router.delete('/:id', (req, res) => {
+router.delete('/:id', auth, (req, res) => {
   const idKategori = req.params.id;
   db.query('DELETE FROM kategori WHERE id_kategori = ?', [idKategori], (error, results) => {
     if (error) {
