@@ -1,10 +1,13 @@
+const cekLogin = require('../middleware/cekLogin');
 const express = require('express');
 const router = express.Router();
 const db = require('../models/db');
 const { kirimError } = require('../models/helper');
+const validasiRiwayatStatus = require('../middleware/validasiRiwayatStatus');
+const auth = require('../middleware/auth');
 
 
-router.get('/', (req, res) => {
+router.get('/', cekLogin,(req, res) => {
   db.query('SELECT * FROM riwayat_status ORDER BY tanggal_ubah DESC', (error, results) => {
     if (error) return kirimError(error, res, 'Riwayat status');
     res.json(results);
@@ -12,7 +15,7 @@ router.get('/', (req, res) => {
 });
 
 
-router.get('/:id', (req, res) => {
+router.get('/:id', cekLogin, (req, res) => {
   db.query('SELECT * FROM riwayat_status WHERE id_riwayat = ?', [req.params.id], (error, results) => {
     if (error) return kirimError(error, res, 'Riwayat status');
     if (results.length === 0) return res.status(404).json({ message: 'Riwayat status not found' });
