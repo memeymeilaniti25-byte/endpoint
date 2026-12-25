@@ -1,12 +1,16 @@
+const cekLogin = require('../middleware/cekLogin');
 const express = require('express');
 const router = express.Router();
 const db = require('../models/db');
 const { kirimError } = require('../models/helper');
+const validasiUser = require('../middleware/validasiUser');
+const auth = require('../middleware/auth');
+
 
 const ROLE = ['mahasiswa', 'dosen', 'staff', 'admin'];
 
 // GET /user  (kolom password tidak ditampilkan)
-router.get('/', (req, res) => {
+router.get('/', cekLogin, (req, res) => {
   db.query('SELECT id_user, nama, email, role FROM `user`', (error, results) => {
     if (error) return kirimError(error, res, 'User');
     res.json(results);
@@ -14,7 +18,7 @@ router.get('/', (req, res) => {
 });
 
 // GET /user/:id
-router.get('/:id', (req, res) => {
+router.get('/:id', cekLogin, (req, res) => {
   db.query('SELECT id_user, nama, email, role FROM `user` WHERE id_user = ?', [req.params.id], (error, results) => {
     if (error) return kirimError(error, res, 'User');
     if (results.length === 0) return res.status(404).json({ message: 'User not found' });
